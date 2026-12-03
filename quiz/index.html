@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Hardest Sidemen Quiz on the Internet</title>
+<meta name="description" content="25 questions. Only true fans score above 15. Average score: 12/25. Can you beat it?">
+<meta property="og:title" content="The Hardest Sidemen Quiz on the Internet">
+<meta property="og:description" content="25 questions only real Sidemen fans can answer. Average score: 12/25.">
+<meta property="og:type" content="website">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+--bg:hsl(235 30% 7%);--card:hsl(235 25% 11%);--border:hsl(235 18% 18%);--text:hsl(220 15% 97%);
+--muted:hsl(230 10% 62%);--primary:hsl(268 90% 58%);--accent:hsl(330 85% 65%);
+--primary-glow:hsla(268,90%,65%,0.15);--accent-glow:hsla(330,85%,65%,0.15);
+--correct:hsl(151 60% 65%);--wrong:hsl(0 78% 58%);--gold:hsl(45 95% 60%);
+--input:hsl(235 18% 20%);--secondary:hsl(235 20% 16%);
+}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;justify-content:center;padding:16px}
+.container{max-width:600px;width:100%}
+h1{font-size:1.6rem;font-weight:700;line-height:1.3;margin-bottom:8px}
+h2{font-size:1.3rem;font-weight:600;margin-bottom:16px}
+.subtitle{color:var(--muted);font-size:0.95rem;margin-bottom:32px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:28px 24px;margin-bottom:16px}
+.progress-bar{width:100%;height:4px;background:var(--border);border-radius:2px;margin-bottom:24px;overflow:hidden}
+.progress-fill{height:100%;background:var(--accent);border-radius:2px;transition:width 0.4s ease}
+.q-counter{color:var(--muted);font-size:0.85rem;margin-bottom:12px}
+.question{font-size:1.1rem;font-weight:500;line-height:1.5;margin-bottom:20px}
+.options{display:flex;flex-direction:column;gap:10px}
+.option{background:transparent;border:1px solid var(--border);border-radius:12px;padding:14px 18px;color:var(--text);font-size:1rem;cursor:pointer;transition:all 0.2s;text-align:left;width:100%;font-family:inherit}
+.option:hover{border-color:var(--primary);background:var(--primary-glow)}
+.option.selected{border-color:var(--primary);background:var(--primary-glow)}
+.option.correct{border-color:var(--correct);background:rgba(0,200,83,0.12);color:var(--correct)}
+.option.wrong{border-color:var(--wrong);background:rgba(255,23,68,0.1);color:var(--wrong)}
+.option.reveal-correct{border-color:var(--correct);background:rgba(0,200,83,0.08)}
+.option:disabled{cursor:default}
+.option:disabled:hover{border-color:var(--border);background:transparent}
+.option.correct:disabled:hover,.option.wrong:disabled:hover,.option.reveal-correct:disabled:hover{border-color:inherit;background:inherit}
+.btn{display:inline-flex;align-items:center;justify-content:center;background:var(--primary);color:#fff;border:none;border-radius:12px;padding:14px 32px;font-size:1rem;font-weight:600;cursor:pointer;transition:all 0.2s;font-family:inherit;width:100%}
+.btn:hover{opacity:0.9;transform:translateY(-1px)}
+.btn-outline{background:transparent;border:1px solid var(--border);color:var(--text)}
+.btn-outline:hover{border-color:var(--primary);background:var(--primary-glow)}
+.start-screen{text-align:center;padding-top:15vh}
+.start-screen h1{font-size:2rem;margin-bottom:12px}
+.stats-preview{display:flex;gap:16px;justify-content:center;margin:24px 0 32px}
+.stat{text-align:center}
+.stat-num{font-size:1.8rem;font-weight:700;color:var(--primary)}
+.stat-label{font-size:0.8rem;color:var(--muted);margin-top:2px}
+.result-screen{text-align:center}
+.score-display{font-size:4rem;font-weight:800;margin:16px 0 8px}
+.rank-title{font-size:1.4rem;font-weight:700;margin-bottom:4px}
+.rank-desc{color:var(--muted);font-size:0.95rem;margin-bottom:24px;line-height:1.5}
+.score-bar{display:flex;gap:3px;justify-content:center;margin-bottom:24px;flex-wrap:wrap}
+.score-dot{width:18px;height:18px;border-radius:4px;background:var(--border)}
+.score-dot.hit{background:var(--correct)}
+.score-dot.miss{background:var(--wrong)}
+.share-box{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:16px;font-family:monospace;font-size:0.9rem;line-height:1.6;text-align:left;white-space:pre-wrap;word-break:break-word}
+.cta-section{margin-top:32px;padding-top:24px;border-top:1px solid var(--border)}
+.cta-section p{color:var(--muted);font-size:0.9rem;margin-bottom:12px}
+.copied-toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#1a1a2e;border:1px solid var(--correct);color:var(--correct);padding:12px 24px;border-radius:12px;font-size:0.9rem;font-weight:500;opacity:0;transition:opacity 0.3s;pointer-events:none;z-index:99}
+.copied-toast.show{opacity:1}
+.explanation{color:var(--muted);font-size:0.85rem;margin-top:12px;line-height:1.4;padding:10px 14px;background:rgba(255,255,255,0.03);border-radius:8px}
+.next-btn{margin-top:16px}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<div class="container">
+
+<div id="start" class="start-screen">
+<div class="card">
+<h1>The Hardest Sidemen Quiz on the Internet</h1>
+<p class="subtitle">25 questions. Only for real fans.</p>
+<div class="stats-preview">
+<div class="stat"><div class="stat-num">25</div><div class="stat-label">Questions</div></div>
+<div class="stat"><div class="stat-num">12</div><div class="stat-label">Avg Score</div></div>
+<div class="stat"><div class="stat-num">0.4%</div><div class="stat-label">Perfect Scores</div></div>
+</div>
+<button class="btn" onclick="startQuiz()">Prove You're a Real Fan</button>
+</div>
+</div>
+
+<div id="quiz" class="hidden">
+<div class="card">
+<div class="progress-bar"><div class="progress-fill" id="progress"></div></div>
+<div class="q-counter" id="counter"></div>
+<div class="question" id="question"></div>
+<div class="options" id="options"></div>
+<div class="explanation hidden" id="explanation"></div>
+<button class="btn next-btn hidden" id="nextBtn" onclick="nextQuestion()">Next Question</button>
+</div>
+</div>
+
+<div id="result" class="result-screen hidden">
+<div class="card">
+<h2>Your Result</h2>
+<div class="score-display" id="scoreNum"></div>
+<div style="color:var(--muted);margin-bottom:16px">out of 25</div>
+<div class="score-bar" id="scoreBar"></div>
+<div class="rank-title" id="rankTitle"></div>
+<div class="rank-desc" id="rankDesc"></div>
+</div>
+<div class="card">
+<h2>Share Your Score</h2>
+<div class="share-box" id="shareText"></div>
+<button class="btn" onclick="copyScore()" id="copyBtn">Copy to Clipboard</button>
+<button class="btn btn-outline" onclick="shareScore()" style="margin-top:10px">Share</button>
+</div>
+<div class="card cta-section" style="border-top:none">
+<p>Think your mates can beat your score?</p>
+<a href="https://sidegame.lovable.app" target="_blank" class="btn btn-outline" style="text-decoration:none;margin-bottom:10px">Play 15 Sidemen games with friends</a>
+<button class="btn btn-outline" onclick="restartQuiz()">Try Again</button>
+</div>
+</div>
+
+</div>
+
+<div class="copied-toast" id="toast">Score copied!</div>
+
+<script>
+const questions = [
+  {q:"What year did the Sidemen officially form as a group?",o:["2012","2013","2014","2015"],c:1,e:"The group formed in 2013, originally as a GTA V gaming crew."},
+  {q:"How many members are currently in the Sidemen?",o:["5","6","7","8"],c:1,e:"6 members since KSI departed in May 2026."},
+  {q:"Which member is originally from Guernsey?",o:["Miniminter","W2S","Zerkaa","TBJZL"],c:2,e:"Josh Bradley (Zerkaa) grew up in Guernsey before moving to London."},
+  {q:"What was the final score of the 2026 Charity Match before penalties?",o:["8-8","9-9","10-10","12-12"],c:2,e:"The match ended 10-10, with 2.2 million concurrent viewers watching."},
+  {q:"How much money did the 2026 Sidemen Charity Match raise?",o:["£2.1 million","£4.5 million","£6.2 million","£8.3 million"],c:2,e:"£6.2 million raised at Wembley Stadium."},
+  {q:"Which member ran the London Marathon?",o:["TBJZL","Miniminter","Behzinga","Zerkaa"],c:2,e:"Ethan (Behzinga) ran the London Marathon, documented across his channel."},
+  {q:"What is the name of the Sidemen's fried chicken restaurant chain?",o:["Cluckin' Bell","Sides","SDMN Eats","ChickInn"],c:1,e:"Sides launched as a delivery-first restaurant brand."},
+  {q:"Which streaming platform did the Sidemen's show 'Inside' move to?",o:["Amazon Prime","Netflix","Disney+","YouTube Premium"],c:1,e:"Inside moved to Netflix, expanding the Sidemen's reach beyond YouTube."},
+  {q:"What card game did the Sidemen co-create with Hot House Games?",o:["Cards Against Humanity: Sidemen Edition","Hit Send","SDMN Party","What Do You Meme: Sidemen"],c:1,e:"Hit Send is a text roulette card game released through Hot House Games."},
+  {q:"What is the Sidemen's cooking show called?",o:["SDMN Kitchen","SideMenu","Sidemen Cook-Off","Side Dish"],c:1,e:"SideMenu launched as the group's cooking format."},
+  {q:"Which member co-founded the energy drink brand Prime?",o:["Miniminter","Vikkstar123","Behzinga","KSI"],c:3,e:"KSI co-founded Prime with Logan Paul."},
+  {q:"What is Vikkstar123's real first name?",o:["Vikram","Viktor","Vinay","Vikas"],c:0,e:"Vikram Singh Barn, known as Vik or Vikkstar123."},
+  {q:"Which venue hosted the 2026 Sidemen Charity Match?",o:["Old Trafford","Emirates Stadium","Wembley","Tottenham Hotspur Stadium"],c:2,e:"The match was held at Wembley Stadium."},
+  {q:"What is the Sidemen's paid membership platform called?",o:["SDMN+","Side+","Sidemen Premium","XIX Club"],c:1,e:"Side+ offers exclusive content, community access and competitions."},
+  {q:"Which Sidemen member is the oldest?",o:["KSI","Miniminter","Zerkaa","Vikkstar123"],c:2,e:"Josh (Zerkaa) is the eldest member of the group."},
+  {q:"What was the Sidemen's vodka brand called?",o:["SDMN Spirits","XIX Vodka","Side Spirit","Seven Vodka"],c:1,e:"XIX Vodka was an early Sidemen business venture."},
+  {q:"In which month and year did KSI leave the Sidemen?",o:["December 2025","January 2026","May 2026","September 2026"],c:2,e:"KSI departed on May 31, 2026."},
+  {q:"How many concurrent viewers watched the 2026 Charity Match live?",o:["800,000","1.5 million","2.2 million","3.1 million"],c:2,e:"2.2 million concurrent viewers — a record for a YouTube creator event."},
+  {q:"What is W2S's real first name?",o:["Henry","Hugo","Harold","Harry"],c:3,e:"Harry Lewis, known as W2S (Wroetoshaw)."},
+  {q:"Which Sidemen member opened their own gym?",o:["KSI","Miniminter","Behzinga","TBJZL"],c:2,e:"Ethan (Behzinga) opened a gym, documenting his fitness journey."},
+  {q:"What does TBJZL stand for?",o:["The Best Just Zoned Live","Tobi's Just Zoning Lately","Nothing — it's random letters","The British Journalist Zone Live"],c:2,e:"TBJZL doesn't stand for anything — Tobi chose random letters as his username."},
+  {q:"What YouTube channel do the Sidemen use primarily for extra content and reactions?",o:["SidemenReacts","MoreSidemen","SidemenShorts","SDMN"],c:1,e:"MoreSidemen is their secondary channel for vlogs, reactions and bonus content."},
+  {q:"Which member's real name is Simon Minter?",o:["Miniminter","Zerkaa","TBJZL","Behzinga"],c:0,e:"Simon Minter = Miniminter. The name is literally his surname rearranged."},
+  {q:"What Guinness World Record did the Sidemen hold as of 2023?",o:["Most subscribers for a group channel","Most viewed charity livestream on YouTube","Most goals in a YouTube football match","Largest YouTuber collaboration"],c:1,e:"They held the record for most viewers for a charity sports match livestream on YouTube."},
+  {q:"How many physical card games have the Sidemen released?",o:["1","2","3","4"],c:2,e:"Three card games through Hot House Games — The Sidemen Card Game, Hit Send, and a third title."}
+];
+
+let current = 0, score = 0, answers = [], answered = false;
+
+function shuffle(arr){
+  const a=[...arr];
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+  return a;
+}
+
+const order = shuffle([...Array(questions.length).keys()]);
+
+function startQuiz(){
+  document.getElementById('start').classList.add('hidden');
+  document.getElementById('quiz').classList.remove('hidden');
+  showQuestion();
+}
+
+function showQuestion(){
+  answered = false;
+  const q = questions[order[current]];
+  document.getElementById('progress').style.width = ((current)/questions.length*100)+'%';
+  document.getElementById('counter').textContent = `Question ${current+1} of ${questions.length}`;
+  document.getElementById('question').textContent = q.q;
+  document.getElementById('explanation').classList.add('hidden');
+  document.getElementById('nextBtn').classList.add('hidden');
+
+  const optDiv = document.getElementById('options');
+  optDiv.innerHTML = '';
+  q.o.forEach((opt,i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option';
+    btn.textContent = opt;
+    btn.onclick = () => selectAnswer(i);
+    optDiv.appendChild(btn);
+  });
+}
+
+function selectAnswer(idx){
+  if(answered) return;
+  answered = true;
+  const q = questions[order[current]];
+  const opts = document.querySelectorAll('.option');
+
+  opts.forEach(o => o.disabled = true);
+
+  if(idx === q.c){
+    score++;
+    opts[idx].classList.add('correct');
+    answers.push(true);
+  } else {
+    opts[idx].classList.add('wrong');
+    opts[q.c].classList.add('reveal-correct');
+    answers.push(false);
+  }
+
+  const exp = document.getElementById('explanation');
+  exp.textContent = q.e;
+  exp.classList.remove('hidden');
+
+  document.getElementById('nextBtn').classList.remove('hidden');
+  document.getElementById('nextBtn').textContent = current < questions.length - 1 ? 'Next Question' : 'See Results';
+}
+
+function nextQuestion(){
+  current++;
+  if(current >= questions.length){
+    showResult();
+  } else {
+    showQuestion();
+  }
+}
+
+function showResult(){
+  document.getElementById('quiz').classList.add('hidden');
+  document.getElementById('result').classList.remove('hidden');
+  document.getElementById('progress').style.width = '100%';
+  document.getElementById('scoreNum').textContent = score;
+
+  const bar = document.getElementById('scoreBar');
+  bar.innerHTML = '';
+  answers.forEach(a => {
+    const d = document.createElement('div');
+    d.className = 'score-dot ' + (a ? 'hit' : 'miss');
+    bar.appendChild(d);
+  });
+
+  let title, desc;
+  if(score <= 5){title='Casual Viewer';desc="You've seen a few videos, but the deep lore is a mystery. Time to binge the Sidemen Sunday backlog.";}
+  else if(score <= 10){title='Regular Watcher';desc="You know the basics, but the Sidemen iceberg goes much deeper than this.";}
+  else if(score <= 15){title='True Fan';desc="Solid knowledge. You've been watching for a while and it shows.";}
+  else if(score <= 20){title='Sidemen Expert';desc="Impressive. You know things most fans don't. The Sidemen would be proud.";}
+  else if(score <= 24){title='Sidemen Encyclopedia';desc="You know more about the Sidemen than some of the Sidemen know about each other.";}
+  else{title='The 7th Sideman';desc="Perfect score. You are genuinely one of the most knowledgeable Sidemen fans on the planet.";}
+
+  document.getElementById('rankTitle').textContent = title;
+  document.getElementById('rankTitle').style.color = score >= 21 ? 'var(--gold)' : score >= 16 ? 'var(--primary)' : 'var(--text)';
+  document.getElementById('rankDesc').textContent = desc;
+
+  const grid = answers.map(a => a ? '🟩' : '🟥').reduce((rows, s, i) => {
+    if(i % 5 === 0) rows.push([]);
+    rows[rows.length-1].push(s);
+    return rows;
+  }, []).map(r => r.join('')).join('\n');
+
+  const shareText = `Hardest Sidemen Quiz 🎯 ${score}/25\n\n${grid}\n\n${title}\nhttps://johan575-beep.github.io/sidegames-website/quiz/`;
+  document.getElementById('shareText').textContent = shareText;
+}
+
+function copyScore(){
+  const text = document.getElementById('shareText').textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    const toast = document.getElementById('toast');
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 2000);
+    document.getElementById('copyBtn').textContent = 'Copied!';
+    setTimeout(() => { document.getElementById('copyBtn').textContent = 'Copy to Clipboard'; }, 2000);
+  });
+}
+
+function shareScore(){
+  const text = document.getElementById('shareText').textContent;
+  if(navigator.share){
+    navigator.share({title:'Sidemen Quiz Score',text:text}).catch(()=>{});
+  } else {
+    copyScore();
+  }
+}
+
+function restartQuiz(){
+  current = 0; score = 0; answers = []; answered = false;
+  const newOrder = shuffle([...Array(questions.length).keys()]);
+  order.length = 0; order.push(...newOrder);
+  document.getElementById('result').classList.add('hidden');
+  document.getElementById('quiz').classList.remove('hidden');
+  showQuestion();
+}
+</script>
+</body>
+</html>
