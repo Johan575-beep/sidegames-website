@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>SideGames Pub Quiz</title>
+<meta name="description" content="Play the SideGames Pub Quiz — 6 rounds of trivia, brainteasers and more. Free preview!">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg: #1a0a2e;
+  --bg-light: #2d1854;
+  --purple: #7c3aed;
+  --purple-light: #a855f7;
+  --purple-glow: #c084fc;
+  --pink: #ec4899;
+  --red: #ef4444;
+  --gold: #f59e0b;
+  --gold-light: #fbbf24;
+  --cream: #fef3c7;
+  --cream-dark: #fde68a;
+  --green: #22c55e;
+  --green-dark: #16a34a;
+  --text: #ffffff;
+  --text-muted: #d4c8fd;
+  --card-bg: rgba(255,255,255,0.08);
+  --card-border: rgba(255,255,255,0.12);
+  --radius: 16px;
+  --radius-sm: 12px;
+}
+html{font-size:16px}
+body{
+  font-family:'Inter',system-ui,-apple-system,sans-serif;
+  background: linear-gradient(165deg, #2d1854 0%, #1a0a2e 30%, #0f0520 100%);
+  color:var(--text);
+  min-height:100dvh;
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+.screen{display:none;min-height:100dvh;padding:16px 16px 32px}
+.screen.active{display:flex;flex-direction:column}
+
+/* Header bar */
+.header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:12px 0;margin-bottom:16px;
+}
+.logo{
+  font-size:1.25rem;font-weight:900;
+  background:linear-gradient(135deg,var(--purple-light),var(--pink));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-clip:text;
+  letter-spacing:-0.02em;
+}
+.badge{
+  background:linear-gradient(135deg,var(--gold),var(--gold-light));
+  color:#1a0a2e;font-size:0.7rem;font-weight:800;
+  padding:4px 10px;border-radius:20px;
+  text-transform:uppercase;letter-spacing:0.05em;
+}
+
+/* Round selection */
+.hero{text-align:center;margin-bottom:24px}
+.hero h1{
+  font-size:1.75rem;font-weight:900;line-height:1.15;
+  margin-bottom:8px;letter-spacing:-0.03em;
+}
+.hero h1 span{
+  background:linear-gradient(135deg,var(--gold),var(--gold-light));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-clip:text;
+}
+.hero p{color:var(--text-muted);font-size:0.9rem}
+
+.rounds-grid{display:flex;flex-direction:column;gap:12px;max-width:500px;margin:0 auto}
+.round-card{
+  background: linear-gradient(135deg, rgba(124,58,237,0.15), rgba(236,72,153,0.08));
+  border:1px solid var(--card-border);
+  border-radius:var(--radius);
+  padding:16px 18px;
+  display:flex;align-items:center;gap:14px;
+  cursor:pointer;
+  transition:all 0.2s ease;
+  position:relative;overflow:hidden;
+}
+.round-card::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(124,58,237,0.1),transparent);
+  opacity:0;transition:opacity 0.2s;
+}
+.round-card:hover::before,.round-card:active::before{opacity:1}
+.round-card:active{transform:scale(0.98)}
+.round-card.locked{opacity:0.6;cursor:default}
+.round-card.locked:active{transform:none}
+.round-card.completed{border-color:var(--green)}
+.round-card.completed::after{
+  content:'✓';position:absolute;top:12px;right:14px;
+  color:var(--green);font-size:1.1rem;font-weight:700;
+}
+
+.round-icon{
+  width:48px;height:48px;border-radius:var(--radius-sm);
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.5rem;flex-shrink:0;
+  background:linear-gradient(135deg,var(--purple),var(--pink));
+  box-shadow:0 4px 12px rgba(124,58,237,0.3);
+}
+.round-card.locked .round-icon{
+  background:linear-gradient(135deg,#4b5563,#374151);
+  box-shadow:none;
+}
+
+.round-info{flex:1}
+.round-name{font-size:1rem;font-weight:700;margin-bottom:2px}
+.round-desc{font-size:0.8rem;color:var(--text-muted);line-height:1.3}
+.round-card.locked .round-name{color:#9ca3af}
+.round-card.locked .round-desc{color:#6b7280}
+.lock-cta{
+  margin-top:4px;font-size:0.75rem;font-weight:700;
+  color:var(--gold);
+}
+
+/* Total score bar */
+.total-score-bar{
+  text-align:center;margin-top:20px;
+  padding:14px;border-radius:var(--radius);
+  background:linear-gradient(135deg,rgba(245,158,11,0.15),rgba(236,72,153,0.1));
+  border:1px solid rgba(245,158,11,0.2);
+}
+.total-score-bar .label{font-size:0.8rem;color:var(--gold-light);font-weight:600;margin-bottom:2px}
+.total-score-bar .score{font-size:1.5rem;font-weight:900;color:var(--gold)}
+
+/* Game screens */
+.game-header{
+  display:flex;align-items:center;gap:12px;
+  padding:12px 0;margin-bottom:16px;
+}
+.back-btn{
+  background:var(--card-bg);border:1px solid var(--card-border);
+  color:var(--text);width:40px;height:40px;border-radius:12px;
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;font-size:1.1rem;flex-shrink:0;
+  transition:background 0.2s;
+}
+.back-btn:hover{background:rgba(255,255,255,0.12)}
+.game-title{font-size:1.1rem;font-weight:800;flex:1}
+.game-progress{
+  font-size:0.8rem;font-weight:700;color:var(--purple-light);
+  white-space:nowrap;
+}
+
+.question-area{
+  flex:1;display:flex;flex-direction:column;
+  justify-content:center;max-width:500px;
+  margin:0 auto;width:100%;
+}
+
+.question-text{
+  font-size:1.15rem;font-weight:700;line-height:1.4;
+  text-align:center;margin-bottom:24px;
+  min-height:3em;
+}
+
+.options{display:flex;flex-direction:column;gap:10px}
+.option-btn{
+  background:linear-gradient(135deg,rgba(124,58,237,0.2),rgba(124,58,237,0.1));
+  border:2px solid rgba(124,58,237,0.3);
+  color:var(--text);font-size:0.95rem;font-weight:600;
+  padding:14px 18px;border-radius:var(--radius-sm);
+  cursor:pointer;text-align:left;
+  transition:all 0.15s ease;
+  position:relative;overflow:hidden;
+}
+.option-btn:hover{
+  background:linear-gradient(135deg,rgba(124,58,237,0.35),rgba(124,58,237,0.2));
+  border-color:var(--purple-light);
+}
+.option-btn:active{transform:scale(0.98)}
+.option-btn.correct{
+  background:linear-gradient(135deg,rgba(34,197,94,0.3),rgba(34,197,94,0.15));
+  border-color:var(--green);color:var(--green);
+}
+.option-btn.wrong{
+  background:linear-gradient(135deg,rgba(239,68,68,0.3),rgba(239,68,68,0.15));
+  border-color:var(--red);color:var(--red);
+}
+.option-btn.disabled{pointer-events:none}
+.option-btn .option-letter{
+  display:inline-block;width:24px;height:24px;
+  border-radius:8px;text-align:center;line-height:24px;
+  font-size:0.75rem;font-weight:800;margin-right:10px;
+  background:rgba(255,255,255,0.1);flex-shrink:0;
+}
+
+/* Timer bar */
+.timer-bar{
+  height:4px;border-radius:2px;
+  background:rgba(255,255,255,0.1);
+  margin-bottom:20px;overflow:hidden;
+}
+.timer-fill{
+  height:100%;border-radius:2px;
+  background:linear-gradient(90deg,var(--green),var(--gold),var(--red));
+  transition:width 0.1s linear;
+}
+
+/* Score display in-game */
+.game-score{
+  text-align:center;padding:8px 16px;
+  border-radius:var(--radius-sm);
+  background:rgba(245,158,11,0.1);
+  border:1px solid rgba(245,158,11,0.2);
+  margin-bottom:16px;
+  font-weight:700;color:var(--gold);font-size:0.9rem;
+}
+
+/* Risk wager */
+.wager-section{text-align:center;margin-bottom:20px}
+.wager-label{font-size:0.85rem;color:var(--text-muted);margin-bottom:10px}
+.wager-buttons{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.wager-btn{
+  background:linear-gradient(135deg,var(--gold),#d97706);
+  color:#1a0a2e;border:none;
+  font-size:0.85rem;font-weight:800;
+  padding:10px 20px;border-radius:var(--radius-sm);
+  cursor:pointer;transition:all 0.15s;
+}
+.wager-btn:hover{transform:scale(1.05)}
+.wager-btn:active{transform:scale(0.98)}
+.wager-btn.selected{box-shadow:0 0 0 3px var(--gold-light),0 4px 16px rgba(245,158,11,0.4)}
+
+/* Higher or Lower specific */
+.hl-card{
+  text-align:center;padding:24px 16px;
+  border-radius:var(--radius);
+  background:linear-gradient(135deg,rgba(124,58,237,0.2),rgba(236,72,153,0.1));
+  border:1px solid var(--card-border);
+  margin-bottom:12px;
+}
+.hl-item{font-size:1rem;font-weight:700;margin-bottom:4px}
+.hl-value{font-size:2rem;font-weight:900;color:var(--gold)}
+.hl-unit{font-size:0.8rem;color:var(--text-muted)}
+.hl-vs{
+  font-size:0.9rem;font-weight:800;color:var(--pink);
+  margin:8px 0;text-align:center;
+}
+.hl-buttons{display:flex;gap:12px;margin-top:16px}
+.hl-btn{
+  flex:1;padding:16px;border-radius:var(--radius-sm);
+  font-size:1rem;font-weight:800;cursor:pointer;
+  border:2px solid transparent;
+  transition:all 0.15s;
+}
+.hl-btn:active{transform:scale(0.97)}
+.hl-higher{
+  background:linear-gradient(135deg,var(--green),var(--green-dark));
+  color:white;
+}
+.hl-lower{
+  background:linear-gradient(135deg,var(--red),#dc2626);
+  color:white;
+}
+.hl-btn.disabled{pointer-events:none;opacity:0.6}
+
+/* Real or Fake */
+.rf-statement{
+  font-size:1.2rem;font-weight:700;line-height:1.5;
+  text-align:center;padding:32px 16px;
+  background:linear-gradient(135deg,rgba(124,58,237,0.15),rgba(236,72,153,0.08));
+  border:1px solid var(--card-border);
+  border-radius:var(--radius);
+  margin-bottom:20px;min-height:120px;
+  display:flex;align-items:center;justify-content:center;
+}
+.rf-buttons{display:flex;gap:12px}
+.rf-btn{
+  flex:1;padding:16px;border-radius:var(--radius-sm);
+  font-size:1rem;font-weight:800;cursor:pointer;
+  border:2px solid transparent;
+  transition:all 0.15s;
+}
+.rf-btn:active{transform:scale(0.97)}
+.rf-real{background:linear-gradient(135deg,var(--green),var(--green-dark));color:white}
+.rf-fake{background:linear-gradient(135deg,var(--red),#dc2626);color:white}
+.rf-btn.disabled{pointer-events:none;opacity:0.6}
+.rf-explanation{
+  text-align:center;padding:12px 16px;
+  font-size:0.85rem;color:var(--text-muted);
+  margin-top:12px;line-height:1.4;
+}
+
+/* Round complete */
+.round-complete{
+  flex:1;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  text-align:center;padding:20px;
+}
+.round-complete h2{font-size:1.5rem;font-weight:900;margin-bottom:8px}
+.round-complete .final-score{
+  font-size:3rem;font-weight:900;
+  background:linear-gradient(135deg,var(--gold),var(--gold-light));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-clip:text;margin-bottom:4px;
+}
+.round-complete .score-label{color:var(--text-muted);font-size:0.9rem;margin-bottom:24px}
+.round-complete .back-to-rounds{
+  background:linear-gradient(135deg,var(--purple),var(--pink));
+  color:white;border:none;
+  font-size:1rem;font-weight:700;
+  padding:14px 32px;border-radius:var(--radius-sm);
+  cursor:pointer;transition:all 0.15s;
+  width:100%;max-width:300px;
+}
+.round-complete .back-to-rounds:hover{transform:scale(1.02)}
+.round-complete .back-to-rounds:active{transform:scale(0.98)}
+
+/* CTA Interstitial */
+.overlay{
+  display:none;position:fixed;inset:0;
+  background:rgba(0,0,0,0.8);
+  z-index:100;
+  align-items:center;justify-content:center;
+  padding:16px;backdrop-filter:blur(8px);
+}
+.overlay.active{display:flex}
+.cta-card{
+  background:linear-gradient(165deg,#2d1854,#1a0a2e);
+  border:1px solid var(--card-border);
+  border-radius:20px;padding:32px 24px;
+  text-align:center;max-width:380px;width:100%;
+  position:relative;
+  animation:slideUp 0.3s ease;
+}
+@keyframes slideUp{
+  from{opacity:0;transform:translateY(20px)}
+  to{opacity:1;transform:translateY(0)}
+}
+.cta-card .cta-icon{font-size:3rem;margin-bottom:16px}
+.cta-card h3{font-size:1.3rem;font-weight:900;margin-bottom:8px}
+.cta-card p{color:var(--text-muted);font-size:0.9rem;line-height:1.4;margin-bottom:20px}
+.cta-card .cta-features{
+  display:flex;flex-direction:column;gap:8px;
+  margin-bottom:20px;text-align:left;
+}
+.cta-card .cta-feature{
+  display:flex;align-items:center;gap:10px;
+  font-size:0.85rem;color:var(--cream);
+}
+.cta-card .cta-feature span:first-child{
+  color:var(--green);font-size:1.1rem;
+}
+.cta-btn{
+  display:block;width:100%;
+  background:linear-gradient(135deg,var(--gold),#d97706);
+  color:#1a0a2e;border:none;
+  font-size:1rem;font-weight:800;
+  padding:14px;border-radius:var(--radius-sm);
+  cursor:pointer;text-decoration:none;
+  transition:all 0.15s;margin-bottom:10px;
+}
+.cta-btn:hover{transform:scale(1.02)}
+.cta-btn:active{transform:scale(0.98)}
+.cta-web-link{
+  display:block;
+  color:var(--purple-light);font-size:0.85rem;
+  text-decoration:underline;cursor:pointer;
+  margin-bottom:10px;
+}
+.cta-dismiss{
+  background:none;border:none;
+  color:var(--text-muted);font-size:0.8rem;
+  cursor:pointer;padding:8px;
+}
+.cta-dismiss:hover{color:var(--text)}
+
+/* Utility */
+.fade-in{animation:fadeIn 0.3s ease}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+
+/* Confetti */
+.confetti-piece{
+  position:fixed;width:10px;height:10px;
+  z-index:200;pointer-events:none;
+  animation:confettiFall 1.5s ease-out forwards;
+}
+@keyframes confettiFall{
+  0%{opacity:1;transform:translateY(0) rotate(0deg)}
+  100%{opacity:0;transform:translateY(100vh) rotate(720deg)}
+}
+
+/* Footer */
+.footer{
+  text-align:center;padding:24px 0 8px;
+  font-size:0.75rem;color:var(--text-muted);
+  opacity:0.6;
+}
+.footer a{color:var(--purple-light);text-decoration:none}
+</style>
+</head>
+<body>
+
+<!-- SCREEN: Round Selection -->
+<div id="screen-menu" class="screen active">
+  <div class="header">
+    <div class="logo">SideGames</div>
+    <div class="badge">Free Preview</div>
+  </div>
+  <div class="hero">
+    <h1>Pub Quiz <span>Preview</span></h1>
+    <p>Pick a round and test your knowledge</p>
+  </div>
+  <div class="rounds-grid" id="rounds-grid"></div>
+  <div class="total-score-bar" id="total-score-bar" style="display:none">
+    <div class="label">TOTAL SCORE</div>
+    <div class="score" id="total-score-display">0</div>
+  </div>
+  <div class="footer">
+    Powered by <a href="https://sidegame.lovable.app" target="_blank" rel="noopener">SideGames</a>
+  </div>
+</div>
+
+<!-- SCREEN: MCQ Game (Quick Fire, Risk, Guess The, Showdown) -->
+<div id="screen-mcq" class="screen">
+  <div class="game-header">
+    <button class="back-btn" onclick="backToMenu()" aria-label="Back">←</button>
+    <div class="game-title" id="mcq-title">Quick Fire</div>
+    <div class="game-progress" id="mcq-progress">1/10</div>
+  </div>
+  <div id="mcq-timer" class="timer-bar" style="display:none"><div class="timer-fill" id="mcq-timer-fill"></div></div>
+  <div class="game-score" id="mcq-score-display">Score: 0</div>
+  <div id="mcq-wager" class="wager-section" style="display:none">
+    <div class="wager-label">How many points do you wager?</div>
+    <div class="wager-buttons" id="wager-buttons"></div>
+  </div>
+  <div class="question-area">
+    <div class="question-text" id="mcq-question"></div>
+    <div class="options" id="mcq-options"></div>
+  </div>
+</div>
+
+<!-- SCREEN: Higher or Lower -->
+<div id="screen-hl" class="screen">
+  <div class="game-header">
+    <button class="back-btn" onclick="backToMenu()" aria-label="Back">←</button>
+    <div class="game-title">📈 Higher or Lower</div>
+    <div class="game-progress" id="hl-progress">1/10</div>
+  </div>
+  <div class="game-score" id="hl-score-display">Score: 0</div>
+  <div class="question-area">
+    <div class="hl-card">
+      <div class="hl-item" id="hl-item-a"></div>
+      <div class="hl-value" id="hl-value-a"></div>
+      <div class="hl-unit" id="hl-unit-a"></div>
+    </div>
+    <div class="hl-vs">VS</div>
+    <div class="hl-card">
+      <div class="hl-item" id="hl-item-b"></div>
+      <div class="hl-value" id="hl-value-b">???</div>
+      <div class="hl-unit" id="hl-unit-b"></div>
+    </div>
+    <div class="hl-buttons">
+      <button class="hl-btn hl-higher" id="hl-higher" onclick="answerHL(true)">↑ Higher</button>
+      <button class="hl-btn hl-lower" id="hl-lower" onclick="answerHL(false)">↓ Lower</button>
+    </div>
+  </div>
+</div>
+
+<!-- SCREEN: Real or Fake -->
+<div id="screen-rf" class="screen">
+  <div class="game-header">
+    <button class="back-btn" onclick="backToMenu()" aria-label="Back">←</button>
+    <div class="game-title">🎭 Real or Fake</div>
+    <div class="game-progress" id="rf-progress">1/10</div>
+  </div>
+  <div class="game-score" id="rf-score-display">Score: 0</div>
+  <div class="question-area">
+    <div class="rf-statement" id="rf-statement"></div>
+    <div class="rf-buttons">
+      <button class="rf-btn rf-real" id="rf-real" onclick="answerRF(true)">✓ Real</button>
+      <button class="rf-btn rf-fake" id="rf-fake" onclick="answerRF(false)">✗ Fake</button>
+    </div>
+    <div class="rf-explanation" id="rf-explanation"></div>
+  </div>
+</div>
+
+<!-- SCREEN: Round Complete -->
+<div id="screen-complete" class="screen">
+  <div class="game-header">
+    <button class="back-btn" onclick="backToMenu()" aria-label="Back">←</button>
+    <div class="game-title" id="complete-round-name">Round Complete</div>
+    <div></div>
+  </div>
+  <div class="round-complete">
+    <h2>Round Complete!</h2>
+    <div class="final-score" id="complete-score">0</div>
+    <div class="score-label" id="complete-label">points</div>
+    <button class="back-to-rounds" onclick="backToMenu()">Back to Rounds</button>
+  </div>
+</div>
+
+<!-- CTA Overlay -->
+<div class="overlay" id="cta-overlay">
+  <div class="cta-card">
+    <div class="cta-icon">🎮</div>
+    <h3>Enjoying the quiz?</h3>
+    <p>The full Pub Quiz has 10+ round types, team play, buzzers, and 450+ questions.</p>
+    <div class="cta-features">
+      <div class="cta-feature"><span>✓</span> 10+ unique round types</div>
+      <div class="cta-feature"><span>✓</span> Play with friends in real-time</div>
+      <div class="cta-feature"><span>✓</span> 13 party games in one app</div>
+      <div class="cta-feature"><span>✓</span> No download needed — play on web</div>
+    </div>
+    <a class="cta-btn" href="https://sidegame.lovable.app" target="_blank" rel="noopener">Play on Web — Free</a>
+    <a class="cta-web-link" href="https://apps.apple.com/app/id6759344001" target="_blank" rel="noopener">Download iOS App</a>
+    <button class="cta-dismiss" onclick="closeCTA()">Keep playing →</button>
+  </div>
+</div>
+
+<script>
+const QUIZ_DATA = {
+  "quickfire": [
+    {"q":"Which year did KSI release his debut studio album Dissimulation?","o":["2018","2019","2020","2021"],"c":2},
+    {"q":"Which year was Inception released?","o":["2008","2009","2010","2011"],"c":2},
+    {"q":"Which year did Game of Thrones first premiere?","o":["2009","2010","2011","2012"],"c":2},
+    {"q":"Which club did Riyad Mahrez join Manchester City from?","o":["Roma","Leicester City","Monaco","Lyon"],"c":1},
+    {"q":"Which planet is known as the Red Planet?","o":["Jupiter","Saturn","Mars","Venus"],"c":2},
+    {"q":"Which country won the 2019 Rugby World Cup?","o":["England","New Zealand","South Africa","Australia"],"c":2},
+    {"q":"Which animal cannot jump?","o":["Elephant","Sloth","Hippopotamus","Rhinoceros"],"c":0},
+    {"q":"In which year was the first iPhone released?","o":["2006","2007","2008","2009"],"c":1},
+    {"q":"Which UK rapper released the album Psychodrama?","o":["Stormzy","Dave","AJ Tracey","Skepta"],"c":1},
+    {"q":"Who scored the decisive penalty in the 2008 Champions League final shootout?","o":["Cristiano Ronaldo","Edwin van der Sar","John Terry","Nicolas Anelka"],"c":1}
+  ],
+  "risk": [
+    {"q":"Who painted the Mona Lisa?","o":["Michelangelo","Vincent van Gogh","Leonardo da Vinci","Pablo Picasso"],"c":2},
+    {"q":"Who directed Interstellar?","o":["Steven Spielberg","Christopher Nolan","Denis Villeneuve","James Cameron"],"c":1},
+    {"q":"Which series features the character Walter White?","o":["Ozark","Breaking Bad","Better Call Saul","Narcos"],"c":1},
+    {"q":"Which player scored the fastest goal in World Cup history (2002)?","o":["Miroslav Klose","Hakan Şükür","Ronaldo Nazário","Michael Owen"],"c":1},
+    {"q":"Which artist features on KSI’s song Lighter?","o":["Anne-Marie","Becky Hill","Dua Lipa","Zara Larsson"],"c":0},
+    {"q":"Which F1 driver won the 2021 World Championship?","o":["Lewis Hamilton","Max Verstappen","Sebastian Vettel","Charles Leclerc"],"c":1},
+    {"q":"Which letter does not appear in any US state name?","o":["Q","Z","X","J"],"c":0},
+    {"q":"In which year did Leicester City win the Premier League?","o":["2014","2015","2016","2017"],"c":2}
+  ],
+  "guessthe": [
+    {"q":"In which year did YouTube launch?","o":["2003","2004","2005","2006"],"c":2},
+    {"q":"In which year was Avengers: Endgame released?","o":["2017","2018","2019","2020"],"c":2},
+    {"q":"In which year did the UK vote for Brexit?","o":["2015","2016","2017","2018"],"c":1},
+    {"q":"In which year did Lionel Messi win his first Ballon d’Or?","o":["2008","2009","2010","2011"],"c":1},
+    {"q":"In which year did Squid Game release?","o":["2019","2020","2021","2022"],"c":2},
+    {"q":"In which year did KSI fight Logan Paul for the first time?","o":["2016","2017","2018","2019"],"c":2},
+    {"q":"In which year did the Berlin Wall fall?","o":["1987","1988","1989","1990"],"c":2},
+    {"q":"In which year was Instagram launched?","o":["2008","2009","2010","2011"],"c":2}
+  ],
+  "showdown": [
+    {"q":"Which manager won the Premier League with Blackburn in 1994/95?","o":["Sir Alex Ferguson","Kenny Dalglish","Arsène Wenger","Claudio Ranieri"],"c":1},
+    {"q":"Which Central Cee song samples Let Me Blow Ya Mind?","o":["Doja","Obsessed With You","Loading","Commitment Issues"],"c":1},
+    {"q":"Who plays Eleven in Stranger Things?","o":["Sadie Sink","Natalia Dyer","Millie Bobby Brown","Maya Hawke"],"c":2},
+    {"q":"Which actor plays Spider-Man in the MCU?","o":["Andrew Garfield","Tobey Maguire","Tom Holland","Timothée Chalamet"],"c":2},
+    {"q":"How many continents are there?","o":["5","6","7","8"],"c":2},
+    {"q":"Which boxer defeated Anthony Joshua twice?","o":["Tyson Fury","Oleksandr Usyk","Andy Ruiz Jr.","Deontay Wilder"],"c":1},
+    {"q":"What is the only continent without reptiles or snakes?","o":["Antarctica","Europe","Australia","South America"],"c":0},
+    {"q":"Which club did Luka Modrić leave to join Real Madrid?","o":["Sevilla","Inter Milan","Tottenham Hotspur","Dinamo Zagreb"],"c":2},
+    {"q":"Which year was Stormzy’s album Gang Signs & Prayer released?","o":["2016","2017","2018","2019"],"c":1},
+    {"q":"Which year was Stranger Things first released?","o":["2014","2015","2016","2017"],"c":2}
+  ],
+  "higherlower": [
+    {"a":"Mercury: orbital period","b":"Neptune: orbital period","vA":88,"vB":60190,"u":"Earth days"},
+    {"a":"Mars: mean radius","b":"Earth: mean radius","vA":3390,"vB":6371,"u":"kilometres"},
+    {"a":"Jupiter: mass relative to Earth","b":"Saturn: mass relative to Earth","vA":318,"vB":95,"u":"Earth masses"},
+    {"a":"Earth: surface gravity","b":"Moon: surface gravity","vA":9.81,"vB":1.62,"u":"m/s²"},
+    {"a":"Uranus: axial tilt","b":"Earth: axial tilt","vA":98,"vB":23,"u":"degrees"},
+    {"a":"Mars: distance from Sun","b":"Saturn: distance from Sun","vA":228,"vB":1430,"u":"million km"},
+    {"a":"Sirius: distance from Sun","b":"Proxima Centauri: distance from Sun","vA":8.6,"vB":4.2,"u":"light-years"},
+    {"a":"Violet light: wavelength","b":"Red light: wavelength","vA":400,"vB":700,"u":"nanometres"},
+    {"a":"Sound in air (20°C)","b":"Light in vacuum","vA":343,"vB":299792458,"u":"m/s"},
+    {"a":"Iron: melting point","b":"Gold: melting point","vA":1538,"vB":1064,"u":"°C"}
+  ],
+  "realfake": [
+    {"s":"Bats are mammals.","r":true,"e":"Bats have hair and feed their young with milk."},
+    {"s":"Penguins naturally live alongside polar bears in the Arctic.","r":false,"e":"Polar bears are Arctic; penguins are native to the Southern Hemisphere."},
+    {"s":"Dolphins breathe air using lungs.","r":true,"e":"They surface to breathe through a blowhole."},
+    {"s":"All snakes lay eggs.","r":false,"e":"Many snakes give birth to live young, including boas."},
+    {"s":"A platypus lays eggs.","r":true,"e":"The platypus is an egg-laying mammal (monotreme)."},
+    {"s":"Corals are plants.","r":false,"e":"Coral polyps are animals, although many host photosynthetic algae."},
+    {"s":"Koalas are marsupials.","r":true,"e":"Their young develop in a pouch; koalas are not bears."},
+    {"s":"All adult male lions lack manes.","r":false,"e":"Many adult male lions grow manes."},
+    {"s":"Seahorse males carry developing embryos.","r":true,"e":"The female transfers eggs to the male’s brood pouch."},
+    {"s":"An earthworm has an internal bony skeleton.","r":false,"e":"Earthworms use a hydrostatic skeleton supported by fluid pressure."}
+  ]
+};
+
+const ROUNDS = [
+  {key:"quickfire",icon:"⚡",name:"Quick Fire",desc:"10 questions, think fast!",type:"mcq",timer:12},
+  {key:"risk",icon:"🎲",name:"Risk Round",desc:"Wager points before each question",type:"mcq",wager:true},
+  {key:"higherlower",icon:"📈",name:"Higher or Lower",desc:"Which number is bigger?",type:"hl"},
+  {key:"realfake",icon:"🎭",name:"Real or Fake",desc:"Fact or fiction? You decide",type:"rf"},
+  {key:"guessthe",icon:"🔍",name:"Guess The Year",desc:"When did it happen?",type:"mcq"},
+  {key:"showdown",icon:"🔥",name:"The Showdown",desc:"Mixed questions, double points!",type:"mcq",double:true},
+  {key:"locked",icon:"🔒",name:"Fastest Finger",desc:"Race to answer first!",type:"locked"}
+];
+
+let state = {
+  totalScore: 0,
+  completedRounds: {},
+  roundScores: {},
+  currentRound: null,
+  currentQ: 0,
+  score: 0,
+  wager: 0,
+  timer: null,
+  timeLeft: 0,
+  ctaShown: 0
+};
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + id).classList.add('active');
+}
+
+function renderMenu() {
+  const grid = document.getElementById('rounds-grid');
+  grid.innerHTML = '';
+  ROUNDS.forEach((r, i) => {
+    const card = document.createElement('div');
+    card.className = 'round-card' + (r.type === 'locked' ? ' locked' : '') + (state.completedRounds[r.key] ? ' completed' : '');
+    card.innerHTML = `
+      <div class="round-icon">${r.icon}</div>
+      <div class="round-info">
+        <div class="round-name">${r.name}</div>
+        <div class="round-desc">${r.desc}</div>
+        ${r.type === 'locked' ? '<div class="lock-cta">Play with friends on SideGames →</div>' : ''}
+        ${state.roundScores[r.key] !== undefined ? '<div style="font-size:0.75rem;color:var(--gold);margin-top:2px;font-weight:700">Score: ' + state.roundScores[r.key] + '</div>' : ''}
+      </div>
+    `;
+    if (r.type !== 'locked') {
+      card.onclick = () => startRound(r);
+    } else {
+      card.onclick = () => showLockedCTA();
+    }
+    grid.appendChild(card);
+  });
+  if (state.totalScore > 0) {
+    document.getElementById('total-score-bar').style.display = 'block';
+    document.getElementById('total-score-display').textContent = state.totalScore;
+  }
+}
+
+function startRound(round) {
+  state.currentRound = round;
+  state.currentQ = 0;
+  state.score = 0;
+  state.wager = 0;
+  const data = QUIZ_DATA[round.key];
+  if (!data) return;
+
+  if (round.type === 'mcq') startMCQ(round, data);
+  else if (round.type === 'hl') startHL(data);
+  else if (round.type === 'rf') startRF(data);
+}
+
+// --- MCQ ROUNDS ---
+let mcqData = [];
+function startMCQ(round, data) {
+  mcqData = [...data];
+  document.getElementById('mcq-title').textContent = round.icon + ' ' + round.name;
+  showScreen('mcq');
+  if (round.wager) {
+    showWager();
+  } else {
+    showMCQQuestion();
+  }
+}
+
+function showWager() {
+  const r = state.currentRound;
+  document.getElementById('mcq-wager').style.display = 'block';
+  document.getElementById('mcq-question').textContent = '';
+  document.getElementById('mcq-options').innerHTML = '';
+  document.getElementById('mcq-score-display').textContent = 'Score: ' + state.score;
+  document.getElementById('mcq-progress').textContent = (state.currentQ + 1) + '/' + mcqData.length;
+
+  const wb = document.getElementById('wager-buttons');
+  wb.innerHTML = '';
+  const amounts = [10, 20, 30, 50];
+  amounts.forEach(a => {
+    const btn = document.createElement('button');
+    btn.className = 'wager-btn';
+    btn.textContent = a + ' pts';
+    btn.onclick = () => {
+      state.wager = a;
+      document.querySelectorAll('.wager-btn').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      setTimeout(() => {
+        document.getElementById('mcq-wager').style.display = 'none';
+        showMCQQuestion();
+      }, 300);
+    };
+    wb.appendChild(btn);
+  });
+}
+
+function showMCQQuestion() {
+  if (state.currentQ >= mcqData.length) {
+    finishRound();
+    return;
+  }
+  const q = mcqData[state.currentQ];
+  const r = state.currentRound;
+  document.getElementById('mcq-progress').textContent = (state.currentQ + 1) + '/' + mcqData.length;
+  document.getElementById('mcq-score-display').textContent = 'Score: ' + state.score;
+  document.getElementById('mcq-question').textContent = q.q;
+  document.getElementById('mcq-wager').style.display = 'none';
+
+  const letters = ['A', 'B', 'C', 'D'];
+  const opts = document.getElementById('mcq-options');
+  opts.innerHTML = '';
+  q.o.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.innerHTML = '<span class="option-letter">' + letters[i] + '</span>' + opt;
+    btn.onclick = () => answerMCQ(i, q.c);
+    opts.appendChild(btn);
+  });
+
+  if (r.timer) {
+    startTimer(r.timer);
+  } else {
+    document.getElementById('mcq-timer').style.display = 'none';
+  }
+}
+
+function startTimer(seconds) {
+  clearInterval(state.timer);
+  state.timeLeft = seconds * 10;
+  const bar = document.getElementById('mcq-timer');
+  const fill = document.getElementById('mcq-timer-fill');
+  bar.style.display = 'block';
+  fill.style.width = '100%';
+
+  state.timer = setInterval(() => {
+    state.timeLeft--;
+    fill.style.width = (state.timeLeft / (seconds * 10) * 100) + '%';
+    if (state.timeLeft <= 0) {
+      clearInterval(state.timer);
+      answerMCQ(-1, mcqData[state.currentQ].c);
+    }
+  }, 100);
+}
+
+function answerMCQ(selected, correct) {
+  clearInterval(state.timer);
+  const btns = document.querySelectorAll('#mcq-options .option-btn');
+  btns.forEach(b => b.classList.add('disabled'));
+  btns[correct].classList.add('correct');
+
+  const r = state.currentRound;
+  let points = 0;
+  if (selected === correct) {
+    if (r.wager) points = state.wager;
+    else if (r.double) points = 20;
+    else points = 10;
+    state.score += points;
+  } else {
+    if (selected >= 0) btns[selected].classList.add('wrong');
+    if (r.wager) state.score = Math.max(0, state.score - state.wager);
+  }
+
+  document.getElementById('mcq-score-display').textContent = 'Score: ' + state.score;
+
+  setTimeout(() => {
+    state.currentQ++;
+    if (r.wager && state.currentQ < mcqData.length) {
+      showWager();
+    } else {
+      showMCQQuestion();
+    }
+  }, 1200);
+}
+
+// --- HIGHER OR LOWER ---
+let hlData = [], hlIndex = 0;
+function startHL(data) {
+  hlData = [...data];
+  hlIndex = 0;
+  state.score = 0;
+  showScreen('hl');
+  showHLQuestion();
+}
+
+function showHLQuestion() {
+  if (hlIndex >= hlData.length) { finishRound(); return; }
+  const item = hlData[hlIndex];
+  document.getElementById('hl-progress').textContent = (hlIndex + 1) + '/' + hlData.length;
+  document.getElementById('hl-score-display').textContent = 'Score: ' + state.score;
+  document.getElementById('hl-item-a').textContent = item.a;
+  document.getElementById('hl-value-a').textContent = item.vA.toLocaleString();
+  document.getElementById('hl-unit-a').textContent = item.u;
+  document.getElementById('hl-item-b').textContent = item.b;
+  document.getElementById('hl-value-b').textContent = '???';
+  document.getElementById('hl-unit-b').textContent = item.u;
+  document.getElementById('hl-higher').classList.remove('disabled');
+  document.getElementById('hl-lower').classList.remove('disabled');
+}
+
+function answerHL(guessHigher) {
+  const item = hlData[hlIndex];
+  const correct = guessHigher ? (item.vB >= item.vA) : (item.vB < item.vA);
+  document.getElementById('hl-value-b').textContent = item.vB.toLocaleString();
+  document.getElementById('hl-higher').classList.add('disabled');
+  document.getElementById('hl-lower').classList.add('disabled');
+
+  if (correct) {
+    state.score += 10;
+    document.getElementById('hl-value-b').style.color = 'var(--green)';
+  } else {
+    document.getElementById('hl-value-b').style.color = 'var(--red)';
+  }
+  document.getElementById('hl-score-display').textContent = 'Score: ' + state.score;
+
+  setTimeout(() => {
+    document.getElementById('hl-value-b').style.color = 'var(--gold)';
+    hlIndex++;
+    showHLQuestion();
+  }, 1500);
+}
+
+// --- REAL OR FAKE ---
+let rfData = [], rfIndex = 0;
+function startRF(data) {
+  rfData = [...data];
+  rfIndex = 0;
+  state.score = 0;
+  showScreen('rf');
+  showRFQuestion();
+}
+
+function showRFQuestion() {
+  if (rfIndex >= rfData.length) { finishRound(); return; }
+  const item = rfData[rfIndex];
+  document.getElementById('rf-progress').textContent = (rfIndex + 1) + '/' + rfData.length;
+  document.getElementById('rf-score-display').textContent = 'Score: ' + state.score;
+  document.getElementById('rf-statement').textContent = item.s;
+  document.getElementById('rf-explanation').textContent = '';
+  document.getElementById('rf-real').classList.remove('disabled');
+  document.getElementById('rf-fake').classList.remove('disabled');
+}
+
+function answerRF(guessReal) {
+  const item = rfData[rfIndex];
+  const correct = guessReal === item.r;
+  document.getElementById('rf-real').classList.add('disabled');
+  document.getElementById('rf-fake').classList.add('disabled');
+
+  if (correct) {
+    state.score += 10;
+    document.getElementById('rf-explanation').innerHTML = '<span style="color:var(--green);font-weight:700">Correct!</span> ' + item.e;
+  } else {
+    document.getElementById('rf-explanation').innerHTML = '<span style="color:var(--red);font-weight:700">Wrong!</span> ' + item.e;
+  }
+  document.getElementById('rf-score-display').textContent = 'Score: ' + state.score;
+
+  setTimeout(() => {
+    rfIndex++;
+    showRFQuestion();
+  }, 2000);
+}
+
+// --- ROUND FINISH ---
+function finishRound() {
+  const r = state.currentRound;
+  state.completedRounds[r.key] = true;
+  state.roundScores[r.key] = state.score;
+  state.totalScore = Object.values(state.roundScores).reduce((a, b) => a + b, 0);
+
+  document.getElementById('complete-round-name').textContent = r.icon + ' ' + r.name;
+  document.getElementById('complete-score').textContent = state.score;
+  document.getElementById('complete-label').textContent = 'points';
+  showScreen('complete');
+
+  spawnConfetti();
+
+  state.ctaShown++;
+  if (state.ctaShown === 1 || state.ctaShown === 3 || state.ctaShown === 5) {
+    setTimeout(() => {
+      document.getElementById('cta-overlay').classList.add('active');
+    }, 1500);
+  }
+}
+
+function backToMenu() {
+  clearInterval(state.timer);
+  showScreen('menu');
+  renderMenu();
+}
+
+function showLockedCTA() {
+  document.getElementById('cta-overlay').classList.add('active');
+}
+
+function closeCTA() {
+  document.getElementById('cta-overlay').classList.remove('active');
+}
+
+function spawnConfetti() {
+  const colors = ['#7c3aed','#ec4899','#f59e0b','#22c55e','#3b82f6','#ef4444'];
+  for (let i = 0; i < 30; i++) {
+    const el = document.createElement('div');
+    el.className = 'confetti-piece';
+    el.style.left = Math.random() * 100 + 'vw';
+    el.style.top = '-10px';
+    el.style.background = colors[Math.floor(Math.random() * colors.length)];
+    el.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+    el.style.width = (6 + Math.random() * 8) + 'px';
+    el.style.height = (6 + Math.random() * 8) + 'px';
+    el.style.animationDelay = (Math.random() * 0.5) + 's';
+    el.style.animationDuration = (1 + Math.random()) + 's';
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 2500);
+  }
+}
+
+renderMenu();
+</script>
+</body>
+</html>
